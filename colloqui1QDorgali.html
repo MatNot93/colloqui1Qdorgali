@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>colloqui1QDorgali</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: chiaro e cordiale, come la segnaletica di un buon atrio scolastico
+   IDEA: la piantina di piano appesa all'ingresso, ma che risponde "dov'è la mia prof?"
+   PICTURE: la pianta del piano terra, grande, con ogni aula colorata come la sua classe
+   COLOUR and TYPE: carta bianca, inchiostro nero, verde segnaletica; Archivo + Atkinson Hyperlegible
+   LAYOUT: titolo e ricerca in alto, mappa a sinistra, elenco docenti a destra; su telefono tutto in colonna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111312);--ink:light-dark(#161616,#ecece8);--mut:light-dark(#5d5f5b,#a6a8a2);--line:light-dark(#dcdcd6,#2e312e);--soft:light-dark(#f3f3ef,#1b1e1c);--acc:light-dark(#08753a,#4cc983);--accink:light-dark(#ffffff,#08130c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;margin:0}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-bottom:6px solid var(--acc);padding-bottom:18px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;font-weight:800;text-wrap:balance;letter-spacing:-.01em}
+.sub{margin:8px 0 0;font-size:17px}.nota{margin:2px 0 0;color:var(--mut)}
+.search{margin-top:16px;display:flex;gap:8px;max-width:640px}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input[type=search],.ed input,.ed select,.ed textarea{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:46px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.aula:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{cursor:pointer;border-radius:10px;border:2px solid var(--ink);background:var(--bg);padding:9px 14px;min-height:44px;font-weight:700}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.carta{background:#fff;border:1px solid #d6d6d0;border-radius:14px;padding:8px;box-shadow:0 10px 30px -18px rgba(0,0,0,.45)}
+.carta svg{display:block;width:100%;height:auto}
+.hint{color:var(--mut);font-size:14px;margin:8px 4px 0}
+.aula{cursor:pointer}.aula .f{transition:opacity .2s}
+.aula.dim{opacity:.22}.aula.sel .f{stroke:#08753a;stroke-width:16}
+.aula:hover .f{filter:brightness(.95)}
+aside{position:sticky;top:12px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;border-color:var(--line);font-weight:700}
+.tabs button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.list{list-style:none;margin:0;padding:0;max-height:calc(100vh - 120px);overflow:auto;border-top:1px solid var(--line)}
+.list li{border-bottom:1px solid var(--line)}
+.list button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 6px;cursor:pointer;min-height:48px}
+.list button:hover{background:var(--soft)}.list button:focus-visible{outline:3px solid var(--acc)}
+.sw{width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.25)}
+.nm{font-weight:700}.det{color:var(--mut);font-size:14px;display:block}
+.where{font-family:Archivo,sans-serif;font-weight:700;white-space:nowrap;font-size:15px}
+.empty{color:var(--mut);padding:14px 4px}
+#card{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:16px 18px 14px;box-shadow:0 18px 50px -12px rgba(0,0,0,.5);z-index:20}
+#card[hidden]{display:none}body.carded{padding-bottom:260px}
+#card .top{display:flex;gap:12px;align-items:center}
+#card .big{width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font:800 20px Archivo,sans-serif;color:#161616;flex:none;border:1px solid rgba(0,0,0,.2)}
+#card h2{font-size:24px;line-height:1.1}#card ul{margin:10px 0 0;padding-left:20px;columns:2;column-gap:20px}
+#card .x{margin-left:auto;min-height:40px;padding:6px 12px}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+footer button{border-width:1px;font-weight:400;font-size:14px;min-height:40px}
+#draft{background:#fff4c2;color:#3d3300;padding:10px max(4vw,14px);font-size:15px}
+#draft[hidden]{display:none}#draft button{min-height:34px;padding:4px 10px;margin-left:8px;border-color:#3d3300;background:transparent;color:inherit}
+/* area docente */
+#ed{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;overflow:auto;padding:max(2vw,8px)}
+#ed[hidden]{display:none}
+.ed{max-width:1000px;margin:0 auto;background:var(--bg);border-radius:16px;padding:clamp(16px,3vw,30px)}
+.ed h2{font-size:28px}.ed h3{font-size:19px;margin:26px 0 8px}
+.ed label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+.row{display:grid;grid-template-columns:150px 110px 150px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.row textarea{min-height:46px;resize:vertical}
+.rh{font-size:13px;color:var(--mut);font-weight:700;border-bottom:2px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.msg{min-height:1.5em;color:var(--acc);font-weight:700;margin-top:6px}
+.small{font-size:14px;color:var(--mut)}
+#qr{margin-top:10px}#qr img{width:220px;height:220px;background:#fff;padding:10px;border-radius:8px}
+.edtop{display:flex;align-items:center;gap:10px}.edtop button{margin-left:auto}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static}.list{max-height:none}}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row textarea{grid-column:1/-1}.rh{display:none}}
+@media print{#card,#ed,footer,.search,aside,#draft,.hint{display:none!important}.grid{display:block}.carta{box-shadow:none;border:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="draft" hidden>Stai vedendo una <b>bozza salvata su questo dispositivo</b>: gli altri vedranno la versione pubblicata finché non carichi il nuovo index.html. <button id="undraft">Mostra la versione pubblicata</button></div>
+<header class="band"><div class="wrap">
+  <h1 id="t"></h1>
+  <p class="sub" id="st"></p><p class="nota" id="nt"></p>
+  <div class="search"><input type="search" id="q" placeholder="Cerca un docente o una classe…" aria-label="Cerca un docente o una classe" autocomplete="off"></div>
+</div></header>
+<main class="band"><div class="wrap grid">
+  <section>
+    <div class="carta" id="map"></div>
+    <p class="hint">Tocca un'aula per ingrandire l'elenco dei docenti.</p>
+  </section>
+  <aside>
+    <div class="tabs" role="group" aria-label="Elenco"><button id="tD" aria-pressed="true">Per docente</button><button id="tC" aria-pressed="false">Per classe</button></div>
+    <ul class="list" id="list"></ul>
+  </aside>
+</div></main>
+<div id="card" hidden role="dialog" aria-live="polite"></div>
+<footer class="band"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+  <span>Piantina del piano terra · solo disposizione delle aule</span><button id="openEd">Area docente</button>
+</div></footer>
+
+<div id="ed" hidden><div class="ed" role="dialog" aria-modal="true" aria-labelledby="edh">
+  <div class="edtop"><h2 id="edh">Area docente</h2><button id="closeEd" class="pri">Fatto</button></div>
+  <p class="small">Le modifiche si vedono subito e restano salvate su questo dispositivo. Per farle vedere a tutti: <b>Scarica index.html</b> e caricalo al posto del vecchio (il QR code resta lo stesso).</p>
+  <h3>Intestazione</h3>
+  <label for="eT">Titolo</label><input id="eT">
+  <label for="eS">Sottotitolo</label><input id="eS">
+  <label for="eN">Data e orari / note</label><input id="eN">
+  <h3>Aule</h3>
+  <div class="row rh"><span>Aula</span><span>Classe</span><span>Colore</span><span>Docenti (uno per riga)</span></div>
+  <div id="rows"></div>
+  <h3>Pubblica</h3>
+  <div class="bar"><button class="pri" id="dl">Scarica index.html</button><button id="cpH">Copia codice HTML</button><button id="rst">Ripristina versione pubblicata</button></div>
+  <p class="small">Nell'anteprima di Claude il download può essere bloccato: in quel caso usa “Copia codice HTML” e incollalo in un file chiamato index.html.</p>
+  <div class="msg" id="msg"></div>
+  <h3>Scambio con Excel</h3>
+  <p class="small">Nel file Excel, foglio <b>Assegnazioni</b>: seleziona le celle da A6 a E20, copia e incolla qui sotto. Oppure fai il contrario con “Copia per Excel” e incolla nella cella A6.</p>
+  <textarea id="paste" rows="4" placeholder="Incolla qui le righe copiate da Excel"></textarea>
+  <div class="bar"><button id="imp">Importa da Excel</button><button id="cpX">Copia per Excel</button></div>
+  <h3>QR code</h3>
+  <label for="url">Indirizzo della pagina pubblicata</label><input id="url" placeholder="https://nomeutente.github.io/colloqui1QDorgali/">
+  <div class="bar"><button id="mkqr">Crea QR code</button></div>
+  <div id="qr"></div>
+</div></div>
+
+<script id="dati" type="application/json">{
+ "titolo": "Colloqui scuola–famiglia · 1° quadrimestre",
+ "sottotitolo": "Liceo Scientifico di Dorgali · Piano terra",
+ "nota": "Data e orari: da inserire",
+ "aule": {
+  "A1": {
+   "nome": "Aula 1",
+   "classe": "1A",
+   "colore": "Rosso",
+   "docenti": []
+  },
+  "A2": {
+   "nome": "Aula 2",
+   "classe": "2A",
+   "colore": "Arancione",
+   "docenti": []
+  },
+  "A3": {
+   "nome": "Aula 3",
+   "classe": "3A",
+   "colore": "Giallo",
+   "docenti": []
+  },
+  "A4": {
+   "nome": "Aula 4",
+   "classe": "4A",
+   "colore": "Verde",
+   "docenti": []
+  },
+  "A5": {
+   "nome": "Aula 5",
+   "classe": "5A",
+   "colore": "Azzurro",
+   "docenti": []
+  },
+  "A6": {
+   "nome": "Aula 6",
+   "classe": "1B",
+   "colore": "Blu",
+   "docenti": []
+  },
+  "A7": {
+   "nome": "Aula 7",
+   "classe": "2B",
+   "colore": "Viola",
+   "docenti": []
+  },
+  "A8": {
+   "nome": "Aula 8",
+   "classe": "3B",
+   "colore": "Rosa",
+   "docenti": []
+  },
+  "A9": {
+   "nome": "Aula 9",
+   "classe": "4B",
+   "colore": "Verde acqua",
+   "docenti": []
+  },
+  "A10": {
+   "nome": "Aula 10",
+   "classe": "5B",
+   "colore": "Marrone",
+   "docenti": []
+  },
+  "AUD": {
+   "nome": "Auditorium",
+   "classe": "",
+   "colore": "",
+   "docenti": []
+  },
+  "LAB": {
+   "nome": "Lab. Informatica",
+   "classe": "",
+   "colore": "",
+   "docenti": []
+  },
+  "PRES": {
+   "nome": "Presidenza",
+   "classe": "",
+   "colore": "",
+   "docenti": []
+  },
+  "SP": {
+   "nome": "Aula professori",
+   "classe": "",
+   "colore": "",
+   "docenti": []
+  },
+  "FOTO": {
+   "nome": "Fotocopiatore",
+   "classe": "",
+   "colore": "",
+   "docenti": []
+  }
+ }
+}</script>
+<script>
+{
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(/^<html[^>]*>/,'<html lang="it">');
+const G={"aule":[{"id":"A1","n":"Aula 1","r":[505,52,715,255]},{"id":"A2","n":"Aula 2","r":[718,100,930,300]},{"id":"A3","n":"Aula 3","r":[930,160,1145,355]},{"id":"A4","n":"Aula 4","r":[1145,215,1365,415]},{"id":"A5","n":"Aula 5","r":[1365,270,1580,470]},{"id":"A6","n":"Aula 6","r":[575,360,800,575]},{"id":"A7","n":"Aula 7","r":[638,578,855,785]},{"id":"A8","n":"Aula 8","r":[700,790,915,1000]},{"id":"A9","n":"Aula 9","r":[762,1010,978,1222]},{"id":"A10","n":"Aula 10","r":[822,1230,1045,1452]},{"id":"AUD","n":"Auditorium","r":[1085,585,1610,1085],"p":[[1085,585],[1455,585],[1555,690],[1555,760],[1610,1040],[1610,1085],[1085,1085]]},{"id":"LAB","n":"Lab. Informatica","r":[335,1890,645,2165]},{"id":"PRES","n":"Presidenza","r":[650,1965,795,2165]},{"id":"SP","n":"Aula professori","r":[855,1755,1060,1965]},{"id":"FOTO","n":"Fotocopiatore","r":[855,1965,1075,2165]}],"serv":[{"l":"WC","r":[275,40,505,245],"k":"s"},{"l":"","r":[185,75,275,235],"k":"chiocciola"},{"l":"WC","r":[80,300,450,390],"k":"s"},{"l":"Scala","r":[955,580,1045,735],"k":"scala"},{"l":"Rip.","r":[1125,1250,1210,1340],"k":"s"},{"l":"Bidelleria","r":[1125,1345,1295,1460],"k":"s"},{"l":"Rip.","r":[795,1965,855,2165],"k":"s"},{"l":"WC","r":[420,1800,510,1890],"k":"s"},{"l":"","r":[700,1530,790,1795],"k":"s"},{"l":"","r":[1400,1150,1610,1250],"k":"s"}],"corr":[[230,245,560,300],[450,300,560,390],[560,255,718,360],[718,300,930,360],[800,360,930,578],[930,355,1145,580],[1145,415,1365,580],[1365,470,1580,580],[855,580,955,735],[1045,580,1085,735],[855,735,1085,790],[915,790,1085,1010],[978,1010,1085,1230],[1045,1085,1610,1150],[1045,1150,1125,1460],[790,1452,1110,1755],[790,1755,855,1965],[510,1800,855,1890],[645,1890,855,1965]],"lab":[{"l":"Corridoio","x":1250,"y":528},{"l":"Corr.","x":1000,"y":900},{"l":"Corridoio","x":1240,"y":1120},{"l":"Atrio","x":950,"y":1610}]};
+const PAL={"Rosso": "#F4A3A3", "Arancione": "#F9C784", "Giallo": "#FBE88A", "Verde": "#A8DDA0", "Verde acqua": "#9ED9CF", "Azzurro": "#A7D8F0", "Blu": "#9DB4EE", "Viola": "#C9AEEA", "Rosa": "#F5B5D6", "Marrone": "#D9BC94", "Oliva": "#CDD38E", "Grigio": "#CFCFCF"};
+const KEY='colloqui1QDorgali-bozza';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const EMB=JSON.parse($('#dati').textContent);
+let D=clone(EMB),draft=false,sel=null,mode='D',q='';
+try{const s=localStorage.getItem(KEY);if(s){if(s===JSON.stringify(EMB))localStorage.removeItem(KEY);else{D=JSON.parse(s);draft=true}}}catch(e){}
+function norm(){D.aule=D.aule||{};for(const a of G.aule){const r=D.aule[a.id]=D.aule[a.id]||{};r.nome=r.nome??a.n;r.classe=r.classe||'';r.colore=r.colore||'';r.docenti=Array.isArray(r.docenti)?r.docenti:[]}}
+norm();
+const col=n=>PAL[n]||'#ffffff';
+const match=a=>{if(!q)return true;const r=D.aule[a.id];return [r.nome,r.classe,...r.docenti].some(t=>t.toLowerCase().includes(q))};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}draft=JSON.stringify(D)!==JSON.stringify(EMB);$('#draft').hidden=!draft}
+
+function drawMap(){
+  let s='<svg viewBox="40 20 1600 2170" role="img" aria-label="Piantina del piano terra"><defs><pattern id="h" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 8H16" stroke="#9a9a94" stroke-width="3"/></pattern></defs>';
+  for(const r of G.corr)s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" fill="#ecebe5"/>`;
+  for(const l of G.lab)s+=`<text x="${l.x}" y="${l.y}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="26" font-weight="700" fill="#8a8a83" letter-spacing="1">${esc(l.l)}</text>`;
+  for(const v of G.serv){const[x0,y0,x1,y1]=v.r,w=x1-x0,h=y1-y0;
+    const fill=v.k==='s'?'#f4f3ef':'url(#h)';
+    s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${v.k==='chiocciola'?40:0}" fill="${fill}" stroke="#2b2b2b" stroke-width="5"/>`;
+    if(v.l)s+=`<text x="${x0+w/2}" y="${y0+h/2+9}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="${Math.min(26,w/5)}" font-weight="700" fill="#55554f">${esc(v.l)}</text>`}
+  for(const a of G.aule){const r=D.aule[a.id],[x0,y0,x1,y1]=a.r,w=x1-x0,h=y1-y0,cx=x0+w/2,cy=y0+h/2+(a.id==='AUD'?40:0);
+    const shape=a.p?`<polygon class="f" points="${a.p.map(p=>p.join(',')).join(' ')}"`:`<rect class="f" x="${x0}" y="${y0}" width="${w}" height="${h}"`;
+    const cl=r.classe||'',ds=r.docenti.filter(Boolean),n=ds.length,aud=a.id==='AUD';
+    const nf=Math.min(24,w/6.5);
+    const cf=cl?Math.min(aud?90:56,(w-30)/Math.max(1.6,cl.length*.62),h*(n?.2:.35)):0;
+    const ml=Math.max(1,...ds.map(d=>d.length));
+    const tf=n?Math.max(9,Math.min(21,(h-30-nf*1.2-cf*1.05-10)/(n*1.18),(w-22)/(ml*.52))):0;
+    const tot=nf*1.2+cf*1.05+(n?10+n*tf*1.18:0);let y=Math.max(y0+12,cy-tot/2);
+    let t=`<text x="${cx}" y="${y+nf}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="${nf}" font-weight="700" fill="#2c2c28">${esc(r.nome)}</text>`;y+=nf*1.2;
+    if(cl){t+=`<text x="${cx}" y="${y+cf*.88}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="${cf}" font-weight="800" fill="#121212">${esc(cl)}</text>`;y+=cf*1.05}
+    if(n){y+=10;t+=`<text text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-size="${tf}" fill="#1f1f1c">`+ds.map((d,i)=>`<tspan x="${cx}" y="${y+(i+1)*tf*1.18-tf*.22}">${esc(d)}</tspan>`).join('')+'</text>'}
+    s+=`<g class="aula${match(a)?'':' dim'}${sel===a.id?' sel':''}" data-id="${a.id}" tabindex="0" role="button" aria-label="${esc(r.nome+(cl?', classe '+cl:''))}">${shape} fill="${col(r.colore)}" stroke="#161616" stroke-width="7"/>${t}</g>`}
+  $('#map').innerHTML=s+'</svg>';
+}
+function drawList(){
+  let items=[];
+  if(mode==='D'){for(const a of G.aule){const r=D.aule[a.id];for(const d of r.docenti)if(d.trim())items.push({id:a.id,nm:d.trim(),det:r.classe?'Classe '+r.classe:'',w:r.nome,c:r.colore})}
+    items.sort((x,y)=>x.nm.localeCompare(y.nm,'it'))}
+  else{for(const a of G.aule){const r=D.aule[a.id];if(r.classe||r.docenti.length)items.push({id:a.id,nm:r.classe||r.nome,k:r.classe?0:1,det:r.docenti.join(', ')||'Docenti da inserire',w:r.classe?r.nome:'',c:r.colore})}
+    items.sort((x,y)=>x.k-y.k||x.nm.localeCompare(y.nm,'it',{numeric:true}))}
+  if(q)items=items.filter(i=>(i.nm+' '+i.det+' '+i.w).toLowerCase().includes(q));
+  $('#list').innerHTML=items.length?items.map(i=>`<li><button data-id="${i.id}"><span class="sw" style="background:${col(i.c)}"></span><span><span class="nm">${esc(i.nm)}</span><span class="det">${esc(i.det)}</span></span><span class="where">${esc(i.w)}</span></button></li>`).join('')
+    :`<li class="empty">${q?'Nessun risultato per questa ricerca.':(mode==='D'?'I nomi dei docenti non sono ancora stati inseriti.':'Nessuna classe assegnata.')}</li>`;
+}
+function drawHead(){$('#t').textContent=D.titolo||'';$('#st').textContent=D.sottotitolo||'';$('#nt').textContent=D.nota||'';$('#nt').hidden=!D.nota}
+function showCard(){const c=$('#card');document.body.classList.toggle('carded',!!sel);if(!sel){c.hidden=true;return}const r=D.aule[sel];
+  c.innerHTML=`<div class="top"><div class="big" style="background:${col(r.colore)}">${esc(r.classe||'–')}</div><div><h2>${esc(r.nome)}</h2><div class="small">${r.classe?'Classe '+esc(r.classe):'Nessuna classe assegnata'}</div></div><button class="x" id="cx">Chiudi</button></div>`+
+  (r.docenti.length?`<ul>${r.docenti.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:'<p class="small" style="margin:10px 0 0">Docenti non ancora inseriti.</p>');
+  c.hidden=false;$('#cx').onclick=()=>{sel=null;render()}}
+function render(){drawHead();drawMap();drawList();showCard();$('#draft').hidden=!draft}
+
+function pick(id){sel=sel===id?null:id;render()}
+$('#map').addEventListener('click',e=>{const g=e.target.closest('.aula');if(g)pick(g.dataset.id)});
+$('#map').addEventListener('keydown',e=>{const g=e.target.closest('.aula');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.id)}});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){sel=b.dataset.id;render();$('#map').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();drawMap();drawList()});
+for(const[b,m]of[['#tD','D'],['#tC','C']])$(b).onclick=()=>{mode=m;$('#tD').setAttribute('aria-pressed',m==='D');$('#tC').setAttribute('aria-pressed',m==='C');drawList()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#ed').hidden)$('#closeEd').click();else{sel=null;render()}}});
+$('#undraft').onclick=()=>{D=clone(EMB);norm();try{localStorage.removeItem(KEY)}catch(e){}draft=false;render();if(!$('#ed').hidden)fillEd()};
+
+/* ---------- Area docente ---------- */
+const opts=sel0=>'<option value="">Nessuno</option>'+Object.keys(PAL).map(n=>`<option${n===sel0?' selected':''}>${esc(n)}</option>`).join('');
+function fillEd(){$('#eT').value=D.titolo||'';$('#eS').value=D.sottotitolo||'';$('#eN').value=D.nota||'';
+  $('#rows').innerHTML=G.aule.map(a=>{const r=D.aule[a.id];return `<div class="row" data-id="${a.id}"><input data-f="nome" value="${esc(r.nome)}" aria-label="Nome aula"><input data-f="classe" value="${esc(r.classe)}" placeholder="Classe" aria-label="Classe in ${esc(r.nome)}"><select data-f="colore" aria-label="Colore" style="background:${col(r.colore)};color:#161616">${opts(r.colore)}</select><textarea data-f="docenti" rows="${Math.max(2,r.docenti.length)}" placeholder="Prof.ssa Rossi&#10;Prof. Bianchi" aria-label="Docenti">${esc(r.docenti.join('\n'))}</textarea></div>`}).join('')}
+$('#openEd').onclick=()=>{fillEd();$('#ed').hidden=false;$('#eT').focus()};
+$('#closeEd').onclick=()=>{$('#ed').hidden=true;$('#openEd').focus()};
+for(const[id,f]of[['#eT','titolo'],['#eS','sottotitolo'],['#eN','nota']])$(id).addEventListener('input',e=>{D[f]=e.target.value;save();drawHead()});
+$('#rows').addEventListener('input',e=>{const el=e.target,id=el.closest('.row').dataset.id,f=el.dataset.f,r=D.aule[id];
+  if(f==='docenti')r.docenti=el.value.split('\n').map(s=>s.trim()).filter(Boolean);else r[f]=el.value;
+  if(f==='colore')el.style.background=col(el.value);save();drawMap();drawList();showCard()});
+const msg=t=>{$('#msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('#msg').textContent='',6000)};
+function buildHTML(){const j=JSON.stringify(D,null,1).replace(/</g,'\\u003c');
+  return SRC.replace(/(<script id="dati" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+j+b)}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);msg(ok)}catch(e){msg('Copia non riuscita: seleziona e copia a mano.')}}
+$('#dl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([buildHTML()],{type:'text/html'}));const a=document.createElement('a');a.href=u;a.download='index.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('index.html pronto: caricalo al posto del vecchio.')}catch(e){msg('Download non disponibile qui: usa “Copia codice HTML”.')}};
+$('#cpH').onclick=()=>copy(buildHTML(),'Codice copiato: incollalo in un file index.html.');
+$('#rst').onclick=()=>{$('#undraft').click();msg('Ripristinata la versione pubblicata.')};
+$('#cpX').onclick=()=>copy(G.aule.map(a=>{const r=D.aule[a.id];return [a.id,r.nome,r.classe,r.colore,r.docenti.join(', ')].map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')}).join('\n'),'Copiato: incolla nella cella A6 del foglio Assegnazioni.');
+function tsv(t){const rows=[];let row=[],f='',qt=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(qt){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else qt=false}else f+=c}
+  else if(c==='"'&&f==='')qt=true;else if(c==='\t'){row.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+$('#imp').onclick=()=>{let n=0;const pal=Object.keys(PAL);
+  for(const c of tsv($('#paste').value)){if(c.length<4)continue;
+    let a=G.aule.find(g=>g.id.toLowerCase()===c[0].trim().toLowerCase()),v=c;
+    if(a)v=c.slice(1);else a=G.aule.find(g=>D.aule[g.id].nome.toLowerCase()===c[0].trim().toLowerCase());
+    if(!a)continue;const r=D.aule[a.id];r.nome=v[0].trim()||r.nome;r.classe=(v[1]||'').trim();
+    r.colore=pal.find(p=>p.toLowerCase()===(v[2]||'').trim().toLowerCase())||'';
+    r.docenti=(v[3]||'').split(/\n|;|,/).map(s=>s.trim()).filter(Boolean);n++}
+  if(n){save();fillEd();render();msg(n+' aule aggiornate da Excel.')}else msg('Non ho riconosciuto righe valide: copia da A6 a E20 del foglio Assegnazioni.')};
+$('#mkqr').onclick=()=>{const u=$('#url').value.trim();if(!/^https?:\/\//.test(u)){msg('Scrivi l\'indirizzo completo, che inizia con https://');return}
+  const go=()=>{const box=$('#qr');box.innerHTML='';const tmp=document.createElement('div');new QRCode(tmp,{text:u,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});
+    setTimeout(()=>{const cv=tmp.querySelector('canvas');const src=cv?cv.toDataURL('image/png'):tmp.querySelector('img').src;box.innerHTML=`<img src="${src}" alt="QR code della pagina"><div class="bar"><a href="${src}" download="QR-colloqui1QDorgali.png">Scarica il QR (PNG)</a></div><p class="small">Se il download non parte, tieni premuto o fai clic destro sull'immagine e salvala.</p>`},60)};
+  if(window.QRCode)go();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=go;s.onerror=()=>msg('Impossibile caricare il generatore di QR: controlla la connessione.');document.head.appendChild(s)}};
+$('#ed').addEventListener('click',e=>{if(e.target.id==='ed')$('#closeEd').click()});
+
+render();
+}
+</script>
+</body>
+</html>

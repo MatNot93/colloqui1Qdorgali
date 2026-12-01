@@ -122,7 +122,27 @@ footer button{border-width:1px;font-weight:400;font-size:14px;min-height:40px}
   <div id="qr"></div>
 </div></div>
 
-<script id="dati" type="application/json">{
+<script>
+/* PIN per l'Area docente: per cambiarlo, modifica il numero tra apici qui sotto */
+{
+const PIN='2026';
+let ok=false;try{ok=sessionStorage.getItem('pinOK')==='1'}catch(e){}
+const B='font:700 16px system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid #161616;cursor:pointer';
+function ask(){
+  const o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:grid;place-items:center;padding:16px';
+  o.innerHTML='<form style="background:#fff;color:#161616;border-radius:16px;padding:22px;width:min(340px,100%);font:16px system-ui,sans-serif"><b style="font-size:20px">Area docente</b><p style="margin:6px 0 12px">Inserisci il PIN</p><input type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" style="width:100%;font-size:22px;padding:10px;border:2px solid #bbb;border-radius:10px;letter-spacing:.3em;color:#161616;background:#fff"><p class="e" style="color:#b00020;min-height:1.4em;margin:6px 0"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="a" style="'+B+';background:#fff;color:#161616">Annulla</button><button style="'+B+';background:#08753a;border-color:#08753a;color:#fff">Entra</button></div></form>';
+  document.body.appendChild(o);
+  const f=o.querySelector('form'),i=o.querySelector('input');i.focus();
+  o.querySelector('.a').onclick=()=>o.remove();
+  f.onsubmit=e=>{e.preventDefault();
+    if(i.value.trim()===PIN){ok=true;try{sessionStorage.setItem('pinOK','1')}catch(x){}o.remove();document.getElementById('openEd').click()}
+    else{o.querySelector('.e').textContent='PIN non corretto';i.value='';i.focus()}};
+}
+document.addEventListener('click',e=>{if(!ok&&e.target.closest&&e.target.closest('#openEd')){e.preventDefault();e.stopPropagation();ask()}},true);
+}
+</script>
+ <script id="dati" type="application/json">{
  "titolo": "Colloqui scuola–famiglia · 1° quadrimestre",
  "sottotitolo": "Liceo Scientifico di Dorgali · Piano terra",
  "nota": "Giovedì 4 Dicembre 2026 dalle ore 15:00 alle ore 18:00",
